@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electricity Bill Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --card: #1e2029;
+    --border: #2a2d3a;
+    --accent: #f0c040;
+    --accent2: #4af0a0;
+    --text: #ffffff;
+    --text-body: #d0d6f0;
+    --muted: #a0a8c0;
+    --danger: #f05050;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text-body);
+    font-size: 1rem;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text); }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #user-badge {
+    font-size: 0.84rem;
+    color: var(--text-body);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 20px;
+  }
+  #user-badge strong { color: var(--accent2); }
+  .btn-signout {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: #f08888;
+    border: 1px solid #f08888;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-signout:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  #welcome-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+    text-align: center;
+  }
+  .welcome-icon {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  .welcome-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .welcome-title span { color: var(--accent); }
+  .welcome-sub {
+    color: var(--muted);
+    margin-bottom: 36px;
+    font-size: 0.95rem;
+    max-width: 400px;
+    line-height: 1.7;
+  }
+  .welcome-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    width: 360px;
+  }
+  .welcome-form label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .welcome-form input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .welcome-form input:focus { border-color: var(--accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0e0f13;
+    width: 100%;
+    justify-content: center;
+    margin-top: 18px;
+    font-size: 1rem;
+    padding: 13px;
+  }
+  .btn-primary:hover { background: #f5d060; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text-body);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger-sm {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-danger-sm:hover { background: var(--danger); color: #fff; }
+  .btn-success {
+    background: var(--accent2);
+    color: #0e0f13;
+  }
+  .btn-success:hover { background: #60f5b0; }
+
+  #dashboard { display: none; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+  }
+
+  .tariff-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 28px;
+  }
+  .tariff-desc { margin-bottom: 14px; font-size: 0.88rem; color: var(--muted); }
+  .tariff-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tariff-row label { font-size: 0.88rem; color: var(--text-body); min-width: 80px; }
+  .tariff-row input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    outline: none;
+    width: 100px;
+  }
+  .tariff-row input:focus { border-color: var(--accent); }
+  .tariff-unit { color: var(--muted); font-size: 0.88rem; }
+  .tariff-badge {
+    font-size: 0.72rem;
+    color: var(--accent);
+    background: rgba(240,192,64,0.1);
+    border: 1px solid rgba(240,192,64,0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .slab-label {
+    margin-top: 18px; margin-bottom: 10px;
+    font-size: 0.78rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .add-appliance-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus { border-color: var(--accent); }
+
+  .appliances-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 60px;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.73rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .table-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 60px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-body);
+    transition: background 0.15s;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .table-row:hover { background: rgba(255,255,255,0.03); }
+  .table-row:last-child { border-bottom: none; }
+  .name-cell { color: var(--text) !important; font-weight: 500; }
+  .energy-cell { color: var(--accent2) !important; font-weight: 500; }
+  .empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .result-card.yellow::before { background: var(--accent); }
+  .result-card.green::before { background: var(--accent2); }
+  .result-card.red::before { background: #ff7070; }
+  .result-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .result-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .result-card.yellow .result-value { color: var(--accent); }
+  .result-card.green .result-value { color: var(--accent2); }
+  .result-card.red .result-value { color: #ff7070; }
+  .result-unit { font-size: 0.78rem; color: var(--muted); margin-top: 5px; }
+
+  .bill-breakdown {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-body);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row.total {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
+    padding-top: 14px;
+    margin-top: 6px;
+    border-top: 1px solid var(--accent);
+    border-bottom: none;
+  }
+  .breakdown-row.total .amount { color: var(--accent); }
+
+  .history-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-body);
+  }
+  .history-item:last-child { margin-bottom: 0; }
+  .history-meta { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+  .history-amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+
+  .actions-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--accent2);
+    color: #0e0f13;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 100;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .table-header, .table-row { grid-template-columns: 2fr 1fr 1fr 50px; }
+    .col-hide { display: none; }
+    .welcome-form { width: 100%; }
+    header { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ <span>Watt</span>Meter</div>
+  <div class="header-right">
+    <div id="user-badge">Signed in as <strong id="header-name">—</strong></div>
+    <button class="btn-signout" id="signout-btn" onclick="signOut()">⏻ Sign Out</button>
+  </div>
+</header>
+
+<div id="welcome-screen">
+  <div class="welcome-icon">⚡</div>
+  <div class="welcome-title">Calculate Your<br><span>Electricity Bill</span></div>
+  <div class="welcome-sub">Add your appliances, usage hours, and get an accurate monthly bill estimate.</div>
+  <div class="welcome-form">
+    <label>Your Name</label>
+    <input type="text" id="user-name-input" placeholder="e.g. Ravi Kumar" maxlength="40" />
+    <button class="btn btn-primary" onclick="startDashboard()">Get Started →</button>
+  </div>
+</div>
+
+<main id="dashboard">
+
+  <p class="section-title">Tariff Configuration</p>
+  <div class="tariff-card">
+    <div class="tariff-desc">Set your per-unit (kWh) tariff rates. Leave slabs blank to use flat rate only.</div>
+    <div class="tariff-row">
+      <label>Flat Rate</label>
+      <input type="number" id="tariff-flat" value="6" step="0.1" min="0" />
+      <span class="tariff-unit">₹/unit</span>
+      <span class="tariff-badge">Default</span>
+    </div>
+    <div class="slab-label">Optional Slab Rates</div>
+    <div class="tariff-row" style="margin-bottom:10px;">
+      <label>First</label>
+      <input type="number" id="slab1-units" placeholder="units" min="0" style="width:80px;" />
+      <span class="tariff-unit">units @</span>
+      <input type="number" id="slab1-rate" placeholder="₹/unit" step="0.1" min="0" style="width:90px;" />
+    </div>
+    <div class="tariff-row" style="margin-bottom:10px;">
+      <label>Next</label>
+      <input type="number" id="slab2-units" placeholder="units" min="0" style="width:80px;" />
+      <span class="tariff-unit">units @</span>
+      <input type="number" id="slab2-rate" placeholder="₹/unit" step="0.1" min="0" style="width:90px;" />
+    </div>
+    <div class="tariff-row">
+      <label>Remaining</label>
+      <span class="tariff-unit">units @</span>
+      <input type="number" id="slab3-rate" placeholder="₹/unit" step="0.1" min="0" style="width:90px;" />
+    </div>
+  </div>
+
+  <p class="section-title">Add Appliances</p>
+  <div class="add-appliance-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Appliance Name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Ceiling Fan" list="appliance-suggestions" />
+        <datalist id="appliance-suggestions">
+          <option value="Incandescent Lamp">
+          <option value="Tube Light">
+          <option value="CFL">
+          <option value="LED Bulb">
+          <option value="Ceiling Fan">
+          <option value="Air Conditioner (Room)">
+          <option value="Air Conditioner (Central)">
+          <option value="TV">
+          <option value="Laptop">
+          <option value="Desktop Computer">
+          <option value="Washing Machine">
+          <option value="Refrigerator">
+          <option value="Geyser">
+          <option value="Iron Box">
+          <option value="CD Player">
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label>Power (Watts)</label>
+        <input type="number" id="inp-watts" placeholder="e.g. 50" min="1" />
+      </div>
+      <div class="form-group">
+        <label>No. of Units</label>
+        <input type="number" id="inp-count" placeholder="1" min="1" value="1" />
+      </div>
+      <div class="form-group">
+        <label>Hrs/Day</label>
+        <input type="number" id="inp-hours" placeholder="e.g. 8" min="0.1" max="24" step="0.5" />
+      </div>
+      <div class="form-group">
+        <button class="btn btn-success" onclick="addAppliance()" style="white-space:nowrap;">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="appliances-table">
+    <div class="table-header">
+      <span>Appliance</span>
+      <span>Watts</span>
+      <span class="col-hide">Count</span>
+      <span class="col-hide">Hrs/Day</span>
+      <span>kWh/Day</span>
+      <span></span>
+    </div>
+    <div id="appliance-list">
+      <div class="empty-state">No appliances added yet. Add one above ↑</div>
+    </div>
+  </div>
+
+  <div class="actions-bar">
+    <button class="btn btn-primary" onclick="calculateBill()" style="width:auto;padding:11px 28px;">⚡ Calculate Bill</button>
+    <button class="btn btn-secondary" onclick="clearAll()">🗑 Clear All</button>
+  </div>
+
+  <div id="results-section" style="display:none;">
+    <p class="section-title">Results</p>
+    <div class="results-grid">
+      <div class="result-card yellow">
+        <div class="result-label">Daily Energy</div>
+        <div class="result-value" id="res-daily">—</div>
+        <div class="result-unit">Wh per day</div>
+      </div>
+      <div class="result-card green">
+        <div class="result-label">Monthly Energy</div>
+        <div class="result-value" id="res-monthly">—</div>
+        <div class="result-unit">kWh / Units</div>
+      </div>
+      <div class="result-card red">
+        <div class="result-label">Monthly Bill</div>
+        <div class="result-value" id="res-bill">—</div>
+        <div class="result-unit">Indian Rupees</div>
+      </div>
+    </div>
+
+    <div class="bill-breakdown">
+      <div class="section-title" style="margin-bottom:12px;">Bill Breakdown</div>
+      <div id="breakdown-rows"></div>
+    </div>
+
+    <div class="actions-bar">
+      <button class="btn btn-primary" onclick="saveBill()" style="width:auto;padding:11px 28px;">💾 Save This Bill</button>
+    </div>
+  </div>
+
+  <div id="history-section" style="display:none;">
+    <p class="section-title">Saved Bills</p>
+    <div class="history-section">
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let appliances = [];
+  let userName = '';
+  let lastCalc = null;
+
+  window.onload = () => {
+    const saved = localStorage.getItem('wattmeter_user');
+    if (saved) {
+      userName = saved;
+      showDashboard();
+    }
+    document.getElementById('user-name-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') startDashboard();
+    });
+  };
+
+  function showDashboard() {
+    document.getElementById('header-name').textContent = userName;
+    document.getElementById('signout-btn').style.display = 'inline-flex';
+    document.getElementById('welcome-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadSavedAppliances();
+    renderHistory();
+  }
+
+  function startDashboard() {
+    const n = document.getElementById('user-name-input').value.trim();
+    if (!n) { showToast('Please enter your name!'); return; }
+    userName = n;
+    localStorage.setItem('wattmeter_user', userName);
+    showDashboard();
+  }
+
+  function signOut() {
+    if (!confirm('Sign out? Your saved bills and appliances will still be here next time.')) return;
+    userName = '';
+    appliances = [];
+    lastCalc = null;
+    localStorage.removeItem('wattmeter_user');
+    document.getElementById('signout-btn').style.display = 'none';
+    document.getElementById('header-name').textContent = '—';
+    document.getElementById('user-name-input').value = '';
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('welcome-screen').style.display = 'flex';
+    document.getElementById('results-section').style.display = 'none';
+    showToast('Signed out. See you next time!');
+  }
+
+  function addAppliance() {
+    const name = document.getElementById('inp-name').value.trim();
+    const watts = parseFloat(document.getElementById('inp-watts').value);
+    const count = parseInt(document.getElementById('inp-count').value) || 1;
+    const hours = parseFloat(document.getElementById('inp-hours').value);
+    if (!name) { showToast('Enter appliance name'); return; }
+    if (!watts || watts <= 0) { showToast('Enter valid wattage'); return; }
+    if (!hours || hours <= 0) { showToast('Enter daily usage hours'); return; }
+    appliances.push({ id: Date.now(), name, watts, count, hours });
+    saveAppliances();
+    renderAppliances();
+    clearForm();
+    showToast('Appliance added!');
+  }
+
+  function removeAppliance(id) {
+    appliances = appliances.filter(a => a.id !== id);
+    saveAppliances();
+    renderAppliances();
+    document.getElementById('results-section').style.display = 'none';
+  }
+
+  function renderAppliances() {
+    const list = document.getElementById('appliance-list');
+    if (appliances.length === 0) {
+      list.innerHTML = '<div class="empty-state">No appliances added yet. Add one above ↑</div>';
+      return;
+    }
+    list.innerHTML = appliances.map(a => {
+      const dailyKwh = (a.watts * a.count * a.hours) / 1000;
+      return `<div class="table-row">
+        <span class="name-cell">${a.name}</span>
+        <span>${a.watts}W</span>
+        <span class="col-hide">×${a.count}</span>
+        <span class="col-hide">${a.hours}h</span>
+        <span class="energy-cell">${dailyKwh.toFixed(3)}</span>
+        <span><button class="btn-danger-sm" onclick="removeAppliance(${a.id})">✕</button></span>
+      </div>`;
+    }).join('');
+  }
+
+  function clearForm() {
+    ['inp-name','inp-watts','inp-hours'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('inp-count').value = '1';
+  }
+
+  function clearAll() {
+    if (!confirm('Clear all appliances?')) return;
+    appliances = [];
+    saveAppliances();
+    renderAppliances();
+    document.getElementById('results-section').style.display = 'none';
+  }
+
+  function calculateBill() {
+    if (appliances.length === 0) { showToast('Add at least one appliance'); return; }
+    const totalDailyWh = appliances.reduce((sum, a) => sum + a.watts * a.count * a.hours, 0);
+    const monthlyKwh = (totalDailyWh / 1000) * 30;
+    const flatRate = parseFloat(document.getElementById('tariff-flat').value) || 6;
+    const s1Units = parseFloat(document.getElementById('slab1-units').value) || 0;
+    const s1Rate = parseFloat(document.getElementById('slab1-rate').value) || 0;
+    const s2Units = parseFloat(document.getElementById('slab2-units').value) || 0;
+    const s2Rate = parseFloat(document.getElementById('slab2-rate').value) || 0;
+    const s3Rate = parseFloat(document.getElementById('slab3-rate').value) || 0;
+
+    let bill = 0;
+    let breakdownRows = [];
+    const hasSlabs = s1Units > 0 && s1Rate > 0;
+
+    if (hasSlabs) {
+      let remaining = monthlyKwh;
+      if (remaining > 0 && s1Units > 0) {
+        const used = Math.min(remaining, s1Units);
+        const cost = used * s1Rate;
+        bill += cost;
+        breakdownRows.push({ label: `First ${s1Units} units × ₹${s1Rate}`, cost });
+        remaining -= used;
+      }
+      if (remaining > 0 && s2Units > 0 && s2Rate > 0) {
+        const used = Math.min(remaining, s2Units);
+        const cost = used * s2Rate;
+        bill += cost;
+        breakdownRows.push({ label: `Next ${s2Units} units × ₹${s2Rate}`, cost });
+        remaining -= used;
+      }
+      if (remaining > 0) {
+        const rate = s3Rate || flatRate;
+        const cost = remaining * rate;
+        bill += cost;
+        breakdownRows.push({ label: `Remaining ${remaining.toFixed(2)} units × ₹${rate}`, cost });
+      }
+    } else {
+      const cost = monthlyKwh * flatRate;
+      bill = cost;
+      breakdownRows.push({ label: `${monthlyKwh.toFixed(2)} units × ₹${flatRate} (flat rate)`, cost });
+    }
+
+    document.getElementById('res-daily').textContent = totalDailyWh.toFixed(0);
+    document.getElementById('res-monthly').textContent = monthlyKwh.toFixed(2);
+    document.getElementById('res-bill').textContent = '₹' + bill.toFixed(2);
+
+    document.getElementById('breakdown-rows').innerHTML =
+      breakdownRows.map(r =>
+        `<div class="breakdown-row"><span>${r.label}</span><span>₹${r.cost.toFixed(2)}</span></div>`
+      ).join('') +
+      `<div class="breakdown-row total"><span>Total Monthly Bill</span><span class="amount">₹${bill.toFixed(2)}</span></div>`;
+
+    document.getElementById('results-section').style.display = 'block';
+    lastCalc = { totalDailyWh, monthlyKwh, bill, appliances: [...appliances], savedAt: new Date().toLocaleString('en-IN') };
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function saveBill() {
+    if (!lastCalc) return;
+    const history = JSON.parse(localStorage.getItem('wattmeter_history') || '[]');
+    history.unshift(lastCalc);
+    if (history.length > 10) history.pop();
+    localStorage.setItem('wattmeter_history', JSON.stringify(history));
+    renderHistory();
+    showToast('Bill saved!');
+  }
+
+  function renderHistory() {
+    const history = JSON.parse(localStorage.getItem('wattmeter_history') || '[]');
+    const sec = document.getElementById('history-section');
+    const list = document.getElementById('history-list');
+    if (history.length === 0) { sec.style.display = 'none'; return; }
+    sec.style.display = 'block';
+    list.innerHTML = history.map(h =>
+      `<div class="history-item">
+        <div>
+          <div>${h.appliances.length} appliance(s) — ${h.monthlyKwh.toFixed(2)} units/month</div>
+          <div class="history-meta">${h.savedAt}</div>
+        </div>
+        <div class="history-amount">₹${h.bill.toFixed(2)}</div>
+      </div>`
+    ).join('');
+  }
+
+  function saveAppliances() {
+    localStorage.setItem('wattmeter_appliances', JSON.stringify(appliances));
+  }
+  function loadSavedAppliances() {
+    const saved = localStorage.getItem('wattmeter_appliances');
+    if (saved) { appliances = JSON.parse(saved); renderAppliances(); }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
